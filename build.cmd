@@ -33,6 +33,20 @@ if errorlevel 1 (
   exit /b 1
 )
 
+rem Where the log and the settings land. The same binary writes beside itself
+rem normally and into local app data when packaged, and a packaged build that
+rem cannot save its settings is a broken one.
+"%TCC%" -Wall tests\test_datapath.c -o build\test_datapath.exe -lkernel32 -luser32
+if errorlevel 1 (
+  echo   test build FAILED
+  exit /b 1
+)
+build\test_datapath.exe
+if errorlevel 1 (
+  echo   tests FAILED -- WakeWhile.exe was not built
+  exit /b 1
+)
+
 rem Not shipped: a console harness for watching a real process tick by tick.
 "%TCC%" -Wall tests\probe.c -o build\probe.exe -lkernel32 -luser32 ^
   tools\defs\kernel32ext.def tools\defs\psapi.def >nul 2>&1
@@ -46,7 +60,7 @@ rem symbol that it omits entirely.
 "%TCC%" -Wall ^
   src\app.c src\ui.c src\theme.c src\tray.c src\applist.c ^
   src\monitor.c src\tracker.c src\activity.c src\power.c ^
-  src\netstat.c src\logfile.c src\settings.c src\icon.c ^
+  src\netstat.c src\logfile.c src\settings.c src\icon.c src\datapath.c ^
   -o WakeWhile.exe ^
   -Wl,-subsystem=windows ^
   -lkernel32 -luser32 -lgdi32 ^

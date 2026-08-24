@@ -1,27 +1,14 @@
 #include "settings.h"
+#include "datapath.h"
 #include "config.h"
 
-/* A four-line text file. Deliberately not the registry: the whole program is
-   one file you can delete, and its settings should be too. */
+/* A short text file, deliberately not the registry: the program is one file
+   you can delete and its settings should be too. datapath.c decides whether
+   that means beside the executable or in the local app data folder. */
 
 static void build_path(WCHAR *out)
 {
-    int i, cut = -1;
-
-    out[0] = 0;
-    if (!GetModuleFileNameW(0, out, MAX_PATH)) return;
-
-    for (i = 0; out[i]; i++)
-        if (out[i] == '\\' || out[i] == '/') cut = i;
-    if (cut < 0) { out[0] = 0; return; }
-
-    out[cut + 1] = 0;
-    {
-        const WCHAR *name = CFG_INI_NAME;
-        int j = cut + 1;
-        while (*name && j < MAX_PATH - 1) out[j++] = *name++;
-        out[j] = 0;
-    }
+    datapath_for(out, CFG_INI_NAME);
 }
 
 static int alen(const char *s)

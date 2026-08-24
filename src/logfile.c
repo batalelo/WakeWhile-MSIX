@@ -1,4 +1,5 @@
 #include "logfile.h"
+#include "datapath.h"
 #include "wincompat.h"
 #include "config.h"
 
@@ -20,25 +21,11 @@ static void raw(const char *s, int n)
     WriteFile(g_file, s, (DWORD)n, &written, 0);
 }
 
-/* Beside the executable, which is where the user will look for it. */
+/* Beside the executable, or in the local app data folder when packaged --
+   datapath.c decides which. */
 static void build_path(void)
 {
-    int i, cut = -1;
-
-    g_path[0] = 0;
-    if (!GetModuleFileNameW(0, g_path, MAX_PATH)) return;
-
-    for (i = 0; g_path[i]; i++)
-        if (g_path[i] == '\\' || g_path[i] == '/') cut = i;
-    if (cut < 0) { g_path[0] = 0; return; }
-
-    g_path[cut + 1] = 0;
-    {
-        const WCHAR *name = CFG_LOG_NAME;
-        int j = cut + 1;
-        while (*name && j < MAX_PATH - 1) g_path[j++] = *name++;
-        g_path[j] = 0;
-    }
+    datapath_for(g_path, CFG_LOG_NAME);
 }
 
 static void stamp(void)

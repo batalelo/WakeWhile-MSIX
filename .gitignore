@@ -17,3 +17,12 @@ build/*.txt
 
 # Local notes, not part of the project.
 PUBLISH-STEPS.md
+
+# MSIX packaging: fetched tools and generated package output.
+tools/sdk/
+build/pkg/
+build/assets-bmp/
+build/*.msix
+build/*.pfx
+build/priconfig.xml
+packaging/Assets/

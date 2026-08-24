@@ -1,0 +1,17 @@
+# Package identity.
+#
+# The three values below come from Partner Center once the app name has been
+# reserved: Product -> Product identity. build-msix.cmd reads this file and
+# substitutes them into the manifest, so this is the only file to edit.
+#
+# Leave them as they are to build a LOCAL TEST package. That package installs
+# and runs on this machine once its certificate is trusted, but it cannot be
+# submitted to the Store -- the identity has to match what Partner Center
+# assigned.
+#
+# Version must be four parts, and the Store requires the last one to be zero.
+
+Name=AbdallahElbatal.WakeWhile
+Publisher=CN=WakeWhile Local Test
+PublisherDisplayName=Abdallah Elbatal
+Version=1.0.0.0

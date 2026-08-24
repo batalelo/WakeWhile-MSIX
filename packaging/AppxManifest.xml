@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  WakeWhile package manifest.
+
+  THREE VALUES MUST BE REPLACED BEFORE A STORE SUBMISSION. They come from
+  Partner Center once the app name has been reserved, under
+  Product -> Product identity:
+
+    Identity/@Name             e.g. 12345AbdallahElbatal.WakeWhile
+    Identity/@Publisher        e.g. CN=A1B2C3D4-5E6F-7890-ABCD-1234567890AB
+    Properties/PublisherDisplayName
+
+  build-msix.cmd substitutes them from packaging\identity.txt, so edit that
+  file rather than this one. The values below are what it falls back to for a
+  local test package, which cannot be submitted.
+
+  Identity/@Version must be four parts and the Store requires the last to be
+  zero.
+-->
+
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="AbdallahElbatal.WakeWhile"
+    Publisher="CN=WakeWhile Local Test"
+    Version="1.0.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>WakeWhile</DisplayName>
+    <PublisherDisplayName>Abdallah Elbatal</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Keeps Windows awake only while the app you pick is actually working, then releases the lock by itself.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- 17763 is Windows 10 1809, the oldest build the dark title bar and the
+         rest of what this uses are present on. -->
+    <TargetDeviceFamily
+      Name="Windows.Desktop"
+      MinVersion="10.0.17763.0"
+      MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application
+      Id="WakeWhile"
+      Executable="WakeWhile.exe"
+      EntryPoint="Windows.FullTrustApplication">
+
+      <uap:VisualElements
+        DisplayName="WakeWhile"
+        Description="Keeps Windows awake only while the app you pick is actually working, then releases the lock by itself."
+        BackgroundColor="#1F1F1F"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+
+        <uap:DefaultTile
+          Wide310x150Logo="Assets\Wide310x150Logo.png"
+          Square310x310Logo="Assets\Square310x310Logo.png"
+          Square71x71Logo="Assets\Square71x71Logo.png"
+          ShortName="WakeWhile" />
+
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#1F1F1F" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!--
+      A desktop program packaged as MSIX runs as a full trust process, which is
+      what lets WakeWhile do the only thing it does: enumerate the user's own
+      windows, open the chosen process and its children to read their CPU, I/O
+      and memory counters, and hold a system power request while they are busy.
+
+      Nothing here reaches outside the signed-in user's own session. There is
+      no network capability because the program never opens a socket; it only
+      counts the ones other processes already have.
+    -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+
+</Package>

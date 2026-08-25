@@ -26,3 +26,7 @@ build/*.msix
 build/*.pfx
 build/priconfig.xml
 packaging/Assets/
+
+# Demo recording: the tool is committed, its inputs are not.
+build/ffmpeg/
+build/frames/

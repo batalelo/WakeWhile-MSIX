@@ -1,8 +1,11 @@
-name: build
+name: build and package
 
-# Every push and every pull request: fetch the compiler, run the tests, build
-# the executable. Roughly fifteen seconds, and it proves the claim in the
-# README that a clean clone builds with nothing installed.
+# Every push and every pull request: fetch the compiler and the packaging
+# tools, run the tests, build the executable, then build the MSIX package.
+#
+# The package is the point of this repository, so building it here is what
+# catches a manifest that no longer validates or a logo that no longer
+# renders. Neither would fail the executable build.
 
 on:
   push:
@@ -34,16 +37,37 @@ jobs:
         shell: cmd
         run: build.cmd
 
-      - name: Report size and hash
+      # The point of this repo is the package, so CI builds it too. It is
+      # the only way to know the manifest is still valid and every logo still
+      # renders -- neither of which the executable build would notice.
+      - name: Cache the packaging tools
+        uses: actions/cache@v4
+        with:
+          path: tools/sdk
+          key: sdk-buildtools-v1
+
+      - name: Fetch the packaging tools
+        shell: pwsh
+        run: ./tools/get-sdk.ps1
+
+      - name: Build the package
+        shell: pwsh
+        run: ./build-msix.ps1
+
+      - name: Report sizes and hash
         shell: pwsh
         run: |
-          $f = Get-Item WakeWhile.exe
+          $e = Get-Item WakeWhile.exe
+          $m = Get-Item build/WakeWhile.msix
           $h = (Get-FileHash WakeWhile.exe -Algorithm SHA256).Hash.ToLower()
-          "size    : $($f.Length) bytes"
-          "sha-256 : $h"
+          "executable : $($e.Length) bytes"
+          "package    : $($m.Length) bytes"
+          "sha-256    : $h"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: WakeWhile-windows-x64
-          path: WakeWhile.exe
+          name: WakeWhile-msix
+          path: |
+            build/WakeWhile.msix
+            WakeWhile.exe
           if-no-files-found: error

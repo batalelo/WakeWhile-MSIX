@@ -1,3 +1,18 @@
+> ### This is the Microsoft Store build
+>
+> Same program, packaged as MSIX. The difference is one thing: a package
+> installs into a read-only folder, so the log and the settings go to
+> `%LOCALAPPDATA%\WakeWhile` instead of sitting beside the executable.
+>
+> **For the portable single 90 KB file, go to
+> [batalelo/WakeWhile](https://github.com/batalelo/WakeWhile).** That is the
+> one most people want.
+>
+> Packaging lives in [`packaging/`](packaging/) and
+> [`build-msix.ps1`](build-msix.ps1). How to build and submit it is in
+> [docs/MICROSOFT-STORE.md](docs/MICROSOFT-STORE.md); the listing copy is in
+> [docs/STORE-LISTING.md](docs/STORE-LISTING.md).
+
 <div align="center">
 
 # WakeWhile
@@ -12,9 +27,8 @@ lock by itself once the work finishes. No toggle to forget about.
 
 **90 KB · one file · no installer · no dependencies · no admin rights**
 
-[**Download**](../../releases/latest) · [Install](#install) · [What people use it for](#what-people-use-it-for) · [How it decides](#how-it-decides-whether-an-app-is-working) · [FAQ](#faq) · [Build from source](#building-from-source)
+[Build the package](docs/MICROSOFT-STORE.md) · [What people use it for](#what-people-use-it-for) · [How it decides](#how-it-decides-whether-an-app-is-working) · [FAQ](#faq) · [Build from source](#building-from-source)
 
-[![build](https://github.com/batalelo/WakeWhile/actions/workflows/build.yml/badge.svg)](https://github.com/batalelo/WakeWhile/actions/workflows/build.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 
@@ -60,35 +74,37 @@ runtime, no service, no administrator rights.
 
 ## Install
 
-### Download it
+### From the Microsoft Store
 
-There is no installer. Just download `WakeWhile.exe` from
-[Releases](../../releases/latest) and run it. Put it anywhere you like.
+Not listed yet. This repository is the packaging work that gets it there —
+see [docs/MICROSOFT-STORE.md](docs/MICROSOFT-STORE.md).
 
-Every release is built by GitHub Actions from the tagged commit and publishes
-its SHA-256, so the binary you download can be checked against the source that
-produced it:
+### Everywhere else
 
+The portable build is the one most people want, and it lives in the main
+repository: **[batalelo/WakeWhile](https://github.com/batalelo/WakeWhile)**.
+One 90 KB file, no installer, or `winget install WakeWhile`.
+
+### Build the package yourself
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\get-sdk.ps1   # once
+.\build-msix.ps1
 ```
-certutil -hashfile WakeWhile.exe SHA256
-```
 
-### Or with winget
+Produces `build\WakeWhile.msix`, about 84 KB. Nothing needs installing and
+nothing needs administrator rights — the compiler and the packaging tools are
+both fetched into `tools\`.
 
-```
-winget install WakeWhile
-```
+### Where it keeps its files
 
-> Not live yet — the manifest is in review at
-> [microsoft/winget-pkgs#423169](https://github.com/microsoft/winget-pkgs/pull/423169).
-> Use the download above until it merges.
+| Running | Log and settings |
+|---|---|
+| as a plain executable | beside `WakeWhile.exe` |
+| from a package | `%LOCALAPPDATA%\WakeWhile\` |
 
-### Uninstalling
-
-Delete the file. It writes two small files beside itself — `WakeWhile.log` and
-`WakeWhile.ini` — and touches nothing else. No registry keys, no `%APPDATA%`,
-no startup entries. If you installed it with winget, `winget uninstall
-WakeWhile` does the same.
+The same binary does both, deciding at run time. Nothing goes in the registry
+either way.
 
 ---
 
@@ -342,12 +358,15 @@ single call, it is scoped to the process, and Windows drops the request
 automatically if the process dies — so a crash cannot leave your machine
 permanently awake.
 
-### Is it safe? It's an unsigned executable.
+### Is it safe?
 
-It is unsigned, which means SmartScreen will warn you the first time. The
-source is all here, it is about 3,500 lines of C, and you can build it yourself
-in a few seconds with the instructions below. Every release publishes a
-SHA-256 hash.
+Installed from the Store it is signed by Microsoft and has been through
+certification, so nothing will warn you.
+
+The portable build from the main repository is unsigned, which means
+SmartScreen warns the first time. Either way the source is all here, about
+3,600 lines of C, and you can build it yourself in a few seconds with the
+instructions below.
 
 ---
 
@@ -398,9 +417,14 @@ links against DLLs that ship with Windows.
 | `src/ui.c` | owner-drawn list, sliders, fonts, DPI |
 | `src/icon.c` | the eye, rasterised at run time for every size needed |
 | `src/app.c` | the window, the tick, and the wiring |
+| `src/datapath.c` | beside the executable, or in app data when packaged |
 | `tools/seticon.c` | writes the icon resource into the finished executable |
+| `tools/makeassets.c` | renders the package logos from the same icon code |
 | `tools/defs/` | the imports TinyCC's own `.def` files are missing |
+| `packaging/` | the app manifest and the identity to substitute into it |
+| `build-msix.ps1` | builds, renders, packs |
 | `tests/test_activity.c` | 92 headless checks over the two pure modules |
+| `tests/test_datapath.c` | 12 checks over where files land, both ways |
 
 `tracker.c` and `activity.c` contain no Win32 calls at all, which is what makes
 the hard parts testable without a machine to put to sleep.

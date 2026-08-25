@@ -18,7 +18,7 @@
 #include <stdio.h>
 #include "../src/icon.c"
 
-#define MAXDIM 620
+#define MAXDIM 1100
 
 static unsigned char sheet[MAXDIM][MAXDIM][3];
 
@@ -150,6 +150,15 @@ int main(int argc, char **argv)
     ok &= emit(out, "StoreLogo.scale-200", 100, 100, 84);
 
     ok &= emit(out, "SplashScreen.scale-100", 620, 300, 40);
+
+    /* The Store listing wants its own set, separate from the package. The
+       three tile icons are just the mark at those sizes, so they come from
+       here; the poster and hero art are composed from Mark-1000 by
+       tools/make-store-assets.ps1, which can lay out type and GDI cannot. */
+    ok &= emit(out, "StoreTile-300", 300, 300, 62);
+    ok &= emit(out, "StoreTile-150", 150, 150, 62);
+    ok &= emit(out, "StoreTile-71",   71,  71, 70);
+    ok &= emit(out, "Mark-1000",    1000, 1000, 100);
 
     if (!ok) { printf("some assets failed\n"); return 1; }
     printf("done\n");

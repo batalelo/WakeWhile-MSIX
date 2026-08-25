@@ -32,8 +32,9 @@ About 84 KB.
 ## The one thing you must fill in
 
 A package is identified by values Microsoft assigns you, not by ones you pick.
-Reserve the name in Partner Center first, then open **Product → Product
-identity** and copy three values into `packaging\identity.txt`:
+Reserve the name in Partner Center first, then open the app and go to
+**Product management → Product identity**. Copy three values into
+`packaging\identity.txt`:
 
 ```
 Name=12345AbdallahElbatal.WakeWhile
@@ -135,13 +136,23 @@ is a broken one.
 
 ## Submitting
 
-1. **Reserve the name.** Partner Center → Apps and games → New product →
-   MSIX or PWA. The name `WakeWhile` has to be free.
-2. **Fill in `packaging\identity.txt`** from Product identity, and rebuild.
-3. **Upload** `build\WakeWhile.msix` in the Packages step of a submission.
-4. **Fill in the listing.** The text in
+1. **Register**, if you have not already. Start at
+   <https://storedeveloper.microsoft.com> and nowhere else — it is the only
+   entry point that waives the $19 fee for an individual, and every other
+   route lands you in the old paid flow. It asks for a government-issued ID
+   and a selfie.
+2. **Reserve the name.** Partner Center → Apps and games → New product →
+   MSIX or PWA app → type `WakeWhile` → Check availability → Reserve product
+   name.
+3. **Fill in `packaging\identity.txt`** from Product management → Product
+   identity, and rebuild.
+4. **Start the submission.** Product release → Start submission. Six sections
+   follow: Pricing and availability, Properties, Age ratings, Packages, Store
+   listings, Submission options.
+5. **Upload** `build\WakeWhile.msix` in Packages.
+6. **Fill in the listing.** The text in
    [`STORE-LISTING.md`](STORE-LISTING.md) is written to paste straight in.
-5. **Answer the `runFullTrust` question.** Certification asks why a packaged
+7. **Answer the `runFullTrust` question.** Certification asks why a packaged
    app needs full trust. The honest answer is short: WakeWhile enumerates the
    signed-in user's own windows, opens the chosen process and its children to
    read their CPU, I/O and memory counters, and holds a system power request

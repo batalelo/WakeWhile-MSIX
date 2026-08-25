@@ -29,6 +29,7 @@ lock by itself once the work finishes. No toggle to forget about.
 
 [Build the package](docs/MICROSOFT-STORE.md) · [What people use it for](#what-people-use-it-for) · [How it decides](#how-it-decides-whether-an-app-is-working) · [FAQ](#faq) · [Build from source](#building-from-source)
 
+[![build and package](https://github.com/batalelo/WakeWhile-MSIX/actions/workflows/build.yml/badge.svg)](https://github.com/batalelo/WakeWhile-MSIX/actions/workflows/build.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 

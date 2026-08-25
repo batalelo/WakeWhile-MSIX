@@ -84,6 +84,63 @@ const WCHAR *log_path(void)
     return g_failed ? L"" : g_path;
 }
 
+/* The path the file really has on disk, which is not always the one it was
+   opened with.
+
+   Inside an MSIX package Windows quietly redirects writes to
+   %LOCALAPPDATA% into the package's own store, so a program that asked for
+   %LOCALAPPDATA%\WakeWhile\WakeWhile.log ends up with a file several folders
+   deeper that nobody would ever think to look in. Asking the open handle
+   where it actually is settles the question either way.
+
+   The answer comes back with a \\?\ prefix, which Explorer will not accept,
+   so it is trimmed. */
+const WCHAR *log_real_path(void)
+{
+    static WCHAR real[MAX_PATH * 2];
+    typedef DWORD (WINAPI *PFN)(HANDLE, LPWSTR, DWORD, DWORD);
+    HMODULE k;
+    PFN f;
+    DWORD n;
+    int i;
+
+    if (g_failed || g_file == INVALID_HANDLE_VALUE) return log_path();
+
+    k = GetModuleHandleW(L"kernel32.dll");
+    f = k ? (PFN)GetProcAddress(k, "GetFinalPathNameByHandleW") : 0;
+    if (!f) return log_path();
+
+    n = f(g_file, real, MAX_PATH * 2 - 1, 0 /* FILE_NAME_NORMALIZED | VOLUME_NAME_DOS */);
+    if (n == 0 || n >= MAX_PATH * 2) return log_path();
+    real[n] = 0;
+
+    if (real[0] == '\\' && real[1] == '\\' && real[2] == '?' && real[3] == '\\') {
+        for (i = 0; real[i + 4]; i++) real[i] = real[i + 4];
+        real[i] = 0;
+    }
+    return real;
+}
+
+/* Opens the folder the log is in, with the file selected. Explorer runs
+   outside the package container, so it has to be given the real path. */
+void log_reveal(void)
+{
+    WCHAR arg[MAX_PATH * 2 + 16];
+    const WCHAR *p = log_real_path();
+    int i = 0, j;
+
+    if (!p[0]) return;
+
+    arg[i++] = '/'; arg[i++] = 's'; arg[i++] = 'e'; arg[i++] = 'l';
+    arg[i++] = 'e'; arg[i++] = 'c'; arg[i++] = 't'; arg[i++] = ',';
+    arg[i++] = '"';
+    for (j = 0; p[j] && i < MAX_PATH * 2 + 12; j++) arg[i++] = p[j];
+    arg[i++] = '"';
+    arg[i] = 0;
+
+    ShellExecuteW(0, L"open", L"explorer.exe", arg, 0, SW_SHOWNORMAL);
+}
+
 void log_line(const char *text)
 {
     if (g_file == INVALID_HANDLE_VALUE) return;

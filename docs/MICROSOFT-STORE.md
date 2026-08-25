@@ -79,7 +79,36 @@ The easier route is loose registration, which skips signing entirely:
    ```
 
 That last check is the one that matters, and it is why the code changed at
-all — see below.
+all. It has been done; what follows records what it showed rather than what it
+was expected to show.
+
+| | |
+|---|---|
+| the app runs | yes, in the container, under `runFullTrust` |
+| the window list fills | yes, so `EnumWindows` is not restricted |
+| live readings appear | yes: CPU, disk, network with a connection count, memory |
+| settings save | yes, `WakeWhile.ini` written on the first change |
+| the log is written | yes |
+
+So process enumeration, `OpenProcess` on other processes for their CPU, I/O
+and memory counters, and `GetExtendedTcpTable` all work inside a package. That
+was the open question and it is answered.
+
+### Where the log actually ends up
+
+Not necessarily where the program asked for it. Windows may redirect a
+package's writes to `%LOCALAPPDATA%` into the package's own store:
+
+    %LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalCache\Local\WakeWhile\
+
+It was seen doing exactly that on one run and writing to the plain
+`%LOCALAPPDATA%\WakeWhile` on another, so it is not worth trying to predict.
+
+That matters, because the log is the answer to "why will my machine not
+sleep" and a log nobody can find answers nothing. So the tray menu has **Open
+the log**, which asks the open file handle where it really is
+(`GetFinalPathNameByHandleW`) and opens that folder with the file selected.
+Right either way, and useful in the portable build too.
 
 ## What had to change in the program
 

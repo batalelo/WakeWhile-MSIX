@@ -11,9 +11,17 @@
 void log_open(void);
 void log_close(void);
 
-/* Where the file ended up, for the UI to show. Empty if it could not be
-   opened -- a read-only folder, most likely. */
+/* Where the file was asked for. Empty if it could not be opened -- a
+   read-only folder, most likely. */
 const WCHAR *log_path(void);
+
+/* Where it actually is. Inside an MSIX package these differ: Windows
+   redirects writes to %LOCALAPPDATA% into the package own store, several
+   folders deeper than anyone would look. */
+const WCHAR *log_real_path(void);
+
+/* Opens that folder with the file selected. */
+void log_reveal(void);
 
 /* One timestamped line. `text` is ASCII; use log_linew for anything that may
    contain an app title. */

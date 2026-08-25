@@ -59,6 +59,9 @@ typedef struct _NOTIFYICONDATAW {
 
 WINUSERAPI BOOL WINAPI Shell_NotifyIconW(DWORD, NOTIFYICONDATAW *);
 
+WINUSERAPI HINSTANCE WINAPI ShellExecuteW(HWND, LPCWSTR, LPCWSTR, LPCWSTR,
+                                          LPCWSTR, INT);
+
 /* ------------------------------------------------ constants TCC predates */
 
 #ifndef PROCESS_QUERY_LIMITED_INFORMATION

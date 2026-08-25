@@ -27,7 +27,8 @@
 
 #define MENU_SHOW      201
 #define MENU_RELEASE   202
-#define MENU_EXIT      203
+#define MENU_LOG       203
+#define MENU_EXIT      204
 
 /* Layout in logical pixels; everything is scaled through ui_scale. The
    height of the list, and therefore of the window, is decided at startup
@@ -904,6 +905,10 @@ static void show_tray_menu(void)
     if (g_mode == MODE_WATCH)
         AppendMenuW(menu, MF_STRING, MENU_RELEASE, L"Release the lock");
     AppendMenuW(menu, MF_SEPARATOR, 0, 0);
+    /* Packaged, the log is nowhere anyone would look: Windows redirects it
+       into the package store, several folders deep. This is how it is found. */
+    AppendMenuW(menu, MF_STRING, MENU_LOG, L"Open the log");
+    AppendMenuW(menu, MF_SEPARATOR, 0, 0);
     AppendMenuW(menu, MF_STRING, MENU_EXIT, L"Exit");
 
     GetCursorPos(&pt);
@@ -1080,6 +1085,7 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         case MENU_SHOW:    show_main_window(); return 0;
         case MENU_RELEASE: stop_watching(L"released from the tray");
                            show_main_window(); return 0;
+        case MENU_LOG:     log_reveal(); return 0;
         case MENU_EXIT:    DestroyWindow(h); return 0;
         }
         return 0;

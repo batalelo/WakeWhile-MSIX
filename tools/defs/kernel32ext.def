@@ -5,3 +5,4 @@ Process32FirstW
 Process32NextW
 GetProcessIoCounters
 QueryFullProcessImageNameW
+GetFinalPathNameByHandleW

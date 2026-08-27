@@ -33,7 +33,7 @@ function New-Shot {
         [string]$Title,
         [string]$Line1,
         [string]$Line2,
-        [int]$MaxImageHeight = 620
+        [int]$MaxImageHeight = 700
     )
 
     $canvas = New-Object Drawing.Bitmap($W, $H)

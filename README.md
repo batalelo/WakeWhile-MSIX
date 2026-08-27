@@ -1,12 +1,13 @@
 > ### This is the Microsoft Store build
 >
+> **Published: [apps.microsoft.com/detail/9NN6H0GFB63L](https://apps.microsoft.com/detail/9NN6H0GFB63L)**
+>
 > Same program, packaged as MSIX. The difference is one thing: a package
 > installs into a read-only folder, so the log and the settings go to
 > `%LOCALAPPDATA%\WakeWhile` instead of sitting beside the executable.
 >
 > **For the portable single 90 KB file, go to
-> [batalelo/WakeWhile](https://github.com/batalelo/WakeWhile).** That is the
-> one most people want.
+> [batalelo/WakeWhile](https://github.com/batalelo/WakeWhile).**
 >
 > Packaging lives in [`packaging/`](packaging/) and
 > [`build-msix.ps1`](build-msix.ps1). How to build and submit it is in
@@ -27,7 +28,7 @@ lock by itself once the work finishes. No toggle to forget about.
 
 **90 KB · one file · no installer · no dependencies · no admin rights**
 
-[Build the package](docs/MICROSOFT-STORE.md) · [What people use it for](#what-people-use-it-for) · [How it decides](#how-it-decides-whether-an-app-is-working) · [FAQ](#faq) · [Build from source](#building-from-source)
+[**Get it on the Microsoft Store**](https://apps.microsoft.com/detail/9NN6H0GFB63L) · [Build the package](docs/MICROSOFT-STORE.md) · [What people use it for](#what-people-use-it-for) · [How it decides](#how-it-decides-whether-an-app-is-working) · [FAQ](#faq) · [Build from source](#building-from-source)
 
 [![build and package](https://github.com/batalelo/WakeWhile-MSIX/actions/workflows/build.yml/badge.svg)](https://github.com/batalelo/WakeWhile-MSIX/actions/workflows/build.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -77,14 +78,25 @@ runtime, no service, no administrator rights.
 
 ### From the Microsoft Store
 
-Not listed yet. This repository is the packaging work that gets it there —
-see [docs/MICROSOFT-STORE.md](docs/MICROSOFT-STORE.md).
+<a href="https://apps.microsoft.com/detail/9NN6H0GFB63L">
+<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="220"
+     alt="Get WakeWhile from the Microsoft Store"></a>
 
-### Everywhere else
+**[apps.microsoft.com/detail/9NN6H0GFB63L](https://apps.microsoft.com/detail/9NN6H0GFB63L)**
 
-The portable build is the one most people want, and it lives in the main
-repository: **[batalelo/WakeWhile](https://github.com/batalelo/WakeWhile)**.
-One 90 KB file, no installer, or `winget install WakeWhile`.
+This is what this repository builds. Free, signed by Microsoft, and it updates
+itself.
+
+Or from a terminal:
+
+```
+winget install WakeWhile
+```
+
+### Or the portable file
+
+If you would rather install nothing, the single 90 KB executable lives in the
+main repository: **[batalelo/WakeWhile](https://github.com/batalelo/WakeWhile)**.
 
 ### Build the package yourself
 
